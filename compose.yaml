@@ -1,0 +1,53 @@
+
+
+services:
+  vprodb:
+    build: ./Dockerfiles/db/
+    image: aniket071/vprofiledb
+    container_name: vprodb
+    ports:
+      - "3306:3306"
+    volumes:
+      - vprodbdata:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: vprodbpass
+
+  vprocache01:
+    image: memcached
+    ports:
+      - "11211:11211"
+
+  vpromq01:
+    image: rabbitmq
+    ports:
+      - "5672:5672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  vproapp:
+    build: ./Dockerfiles/app/
+    image: aniket071/vprofileapp
+    container_name: vproapp
+    ports:
+      - "8080:8080"
+    volumes:
+      - vproappdata:/usr/local/tomcat/webapps
+    depends_on:
+      - vprodb
+      - vprocache01
+      - vpromq01
+
+  vproweb:
+    build: ./Dockerfiles/web/
+    image: aniket071/vprofileweb
+    container_name: vproweb
+    ports:
+      - "80:80"
+    depends_on:
+      - vproapp
+
+volumes:
+  vprodbdata: {}
+  vproappdata: {}
+
